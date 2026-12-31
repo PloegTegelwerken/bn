@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1. Demontage — 6 Languages Checklist</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+
+      .no-pdf {
+        display: none !important;
+      }
+
+      header {
+        position: static !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        border-bottom: 2px solid #0f172a !important;
+        box-shadow: none !important;
+      }
+
+      #ui-subtitle {
+        color: #334155 !important;
+      }
+
+      #ui-arrival-banner {
+        background-color: #fef3c7 !important;
+        color: #000000 !important;
+        border: 1px solid #d97706 !important;
+      }
+
+      main {
+        max-width: 100% !important;
+        padding: 8px 0 0 0 !important;
+      }
+
+      section,
+      #checklist-container > div {
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+        break-inside: avoid;
+      }
+
+      input,
+      textarea {
+        border: 1px solid #94a3b8 !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- Toast Banner (never uses alert()) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-pdf"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm flex items-center justify-center shrink-0 no-pdf">
+            01
+          </div>
+          <div>
+            <h1 id="ui-title" class="text-base sm:text-lg font-extrabold tracking-tight leading-tight"></h1>
+            <p id="ui-subtitle" class="text-xs text-slate-300"></p>
+          </div>
+        </div>
+
+        <button id="btn-save-pdf" type="button" class="no-pdf inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition cursor-pointer shrink-0"></button>
+      </div>
+
+      <!-- 07:30 Arrival Rule Banner -->
+      <div id="ui-arrival-banner" class="rounded-xl bg-amber-400 text-slate-950 px-3.5 py-2 text-xs font-extrabold"></div>
+
+      <!-- 6-Language Switcher (Uzbek Cyrillic, Dutch, English, Russian, Turkish, Romanian) -->
+      <div class="flex flex-wrap items-center gap-1.5 no-pdf" role="group" aria-label="Language switcher">
+        <button type="button" data-lang="uz" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Ўзбекча</button>
+        <button type="button" data-lang="nl" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Nederlands</button>
+        <button type="button" data-lang="en" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">English</button>
+        <button type="button" data-lang="ru" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Русский</button>
+        <button type="button" data-lang="tr" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Türkçe</button>
+        <button type="button" data-lang="ro" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Română</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Project Site Fields & Progress -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div>
+          <label id="lbl-address" for="inp-address" class="block text-xs font-bold text-slate-700 mb-1"></label>
+          <input id="inp-address" type="text" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <label id="lbl-apt" for="inp-apt" class="block text-xs font-bold text-slate-700 mb-1"></label>
+          <input id="inp-apt" type="text" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <label id="lbl-coordinators" for="inp-coordinators" class="block text-xs font-bold text-slate-700 mb-1"></label>
+          <input id="inp-coordinators" type="text" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <label id="lbl-worker" for="inp-worker" class="block text-xs font-bold text-slate-700 mb-1"></label>
+          <input id="inp-worker" type="text" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <label id="lbl-start-date" for="inp-start-date" class="block text-xs font-bold text-slate-700 mb-1"></label>
+          <input id="inp-start-date" type="date" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <label id="lbl-end-date" for="inp-end-date" class="block text-xs font-bold text-slate-700 mb-1"></label>
+          <input id="inp-end-date" type="date" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+      </div>
+
+      <!-- Live Progress Bar -->
+      <div class="pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <span id="ui-progress-label" class="text-xs sm:text-sm font-extrabold text-slate-800"></span>
+          <span id="ui-progress-stats" class="text-xs sm:text-sm font-extrabold text-slate-950">0 / 0 (0%)</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+          <div id="ui-progress-bar" class="h-full bg-emerald-600 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section Rule & Key Safe Rule -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+        <div id="ui-rule-heading" class="text-xs font-extrabold uppercase tracking-wider text-sky-900 mb-1"></div>
+        <p id="ui-rule-body" class="text-xs sm:text-sm font-medium text-sky-950 leading-relaxed"></p>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4">
+        <div id="ui-key-heading" class="text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-1"></div>
+        <p id="ui-key-body" class="text-xs sm:text-sm font-bold text-amber-950 leading-relaxed"></p>
+      </div>
+    </section>
+
+    <!-- Demolition Checklist -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <h2 id="ui-section-heading" class="text-base sm:text-lg font-extrabold text-slate-950"></h2>
+        <button id="btn-clear-checks" type="button" class="no-pdf px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition cursor-pointer"></button>
+      </div>
+
+      <div id="checklist-container" class="space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Add Custom Item -->
+      <form id="custom-item-form" class="no-pdf pt-4 border-t border-slate-100 space-y-2">
+        <label id="lbl-custom-item" for="inp-custom-item" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700"></label>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="inp-custom-item" type="text" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <button id="btn-add-custom" type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer shrink-0"></button>
+        </div>
+      </form>
+
+      <!-- General Section Notes -->
+      <div class="pt-4 border-t border-slate-100">
+        <label id="lbl-general-notes" for="inp-general-notes" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5"></label>
+        <textarea id="inp-general-notes" rows="3" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white p-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "section1_demontage_6lang_v5";
+
+      const TEXT = {
+        uz: {
+          title: "1. Бузиш ишлари (Demontage) — Назорат варақаси",
+          subtitle: "Корпоратив ҳаммомлар — Назорат варақаси • Фақат 1-бўлим",
+          savePdf: "PDF қилиб сақлаш (NL)",
+          arrival: "07:30 — Барча ходимлар соат 07:30 дан кечиктирмай иш жойида бўлишлари шарт!",
+          lblAddress: "Лойиҳа манзили",
+          phAddress: "Лойиҳа манзилини киритинг",
+          lblApt: "Хонадон №",
+          phApt: "Масалан, 4-қават / № 12",
+          lblCoordinators: "Координаторлар",
+          lblWorker: "Бош уста / Ходим",
+          phWorker: "Бош уста исми",
+          lblStartDate: "Бошланиш санаси",
+          lblEndDate: "Тугаш санаси",
+          progressLabel: "1-бўлим бажарилиши",
+          ruleHeading: "1-бўлим қоидаси",
+          ruleBody: "Хавфсиз бузиш, сув ва электрни ўчириш ҳамда калитларни сақлаш.",
+          keyHeading: "Калит қоидаси",
+          keyBody: "Уй калити ушбу босқич тугаши билан дарҳол калит сейфига қайтариб қўйилсин!",
+          sectionHeading: "1. Бузиш ишлари (Demontage)",
+          clearChecks: "Белгиларни тозалаш",
+          lblCustomItem: "Қўшимча бузиш вазифасини қўшиш",
+          phCustomItem: "Янги бузиш вазифасини ёзинг...",
+          btnAddCustom: "+ Қўшиш",
+          lblGeneralNotes: "1-бўлим бўйича қўшимча қайдлар",
+          phGeneralNotes: "Суратлар, ўлчамлар ёки изоҳлар...",
+          vplanTag: "vPlan фото",
+          vplanDone: "vPlan'га юкланди",
+          vplanNeed: "vPlan фото керак",
+          notePlaceholder: "Ҳолат ёки қайд...",
+          deleteBtn: "Ўчириш",
+          toastCleared: "Белгилар тозаланди.",
+          toastAdded: "Янги вазифа қўшилди."
+        },
+        nl: {
+          title: "1. Sloopwerkzaamheden (Demontage) — Checklist",
+          subtitle: "Zakelijke badkamers — Controlelijst • Alleen Sectie 1",
+          savePdf: "Opslaan als PDF (NL)",
+          arrival: "07:30 — Alle medewerkers moeten uiterlijk om 07:30 op locatie aanwezig zijn!",
+          lblAddress: "Projectadres",
+          phAddress: "Voer het projectadres in",
+          lblApt: "Woning / Appartement nr.",
+          phApt: "Bijv. 4e etage / nr. 12",
+          lblCoordinators: "Coördinatoren",
+          lblWorker: "Voorman / Medewerker",
+          phWorker: "Naam voorman / medewerker",
+          lblStartDate: "Startdatum",
+          lblEndDate: "Einddatum",
+          progressLabel: "Voortgang Sectie 1",
+          ruleHeading: "Regel Sectie 1",
+          ruleBody: "Veilig slopen, water en elektra afsluiten en sleutels veilig bewaren.",
+          keyHeading: "Sleutelregel",
+          keyBody: "Plaats de huissleutel direct na deze fase terug in de sleutelkluis!",
+          sectionHeading: "1. Sloopwerkzaamheden (Demontage)",
+          clearChecks: "Vinkjes wissen",
+          lblCustomItem: "Eigen slooppunt toevoegen",
+          phCustomItem: "Voer een nieuw slooppunt in...",
+          btnAddCustom: "+ Toevoegen",
+          lblGeneralNotes: "Algemene opmerkingen Sectie 1",
+          phGeneralNotes: "Foto's, maten of opmerkingen...",
+          vplanTag: "vPlan-foto",
+          vplanDone: "Geüpload naar vPlan",
+          vplanNeed: "vPlan-foto nodig",
+          notePlaceholder: "Status of notitie...",
+          deleteBtn: "Verwijderen",
+          toastCleared: "Vinkjes zijn gewist.",
+          toastAdded: "Nieuw punt toegevoegd."
+        },
+        en: {
+          title: "1. Demolition Works (Demontage) — Checklist",
+          subtitle: "Corporate bathrooms — Checklist • Section 1 Only",
+          savePdf: "Save as PDF (NL)",
+          arrival: "07:30 — All workers must be on site no later than 07:30!",
+          lblAddress: "Project Address",
+          phAddress: "Enter project address",
+          lblApt: "Apartment No.",
+          phApt: "e.g., 4th floor / Apt 12",
+          lblCoordinators: "Coordinators",
+          lblWorker: "Lead Specialist / Worker",
+          phWorker: "Lead specialist / worker name",
+          lblStartDate: "Start Date",
+          lblEndDate: "End Date",
+          progressLabel: "Section 1 Progress",
+          ruleHeading: "Section 1 Rule",
+          ruleBody: "Safe demolition, shut off water and power, and keep keys secure.",
+          keyHeading: "Key Safe Rule",
+          keyBody: "Return the house key to the key safe immediately after this stage is completed!",
+          sectionHeading: "1. Demolition Works (Demontage)",
+          clearChecks: "Clear Checks",
+          lblCustomItem: "Add Custom Demolition Item",
+          phCustomItem: "Enter a custom demolition item...",
+          btnAddCustom: "+ Add Item",
+          lblGeneralNotes: "Section 1 Notes",
+          phGeneralNotes: "Photo notes, measurements, or remarks...",
+          vplanTag: "vPlan Photo",
+          vplanDone: "Uploaded to vPlan",
+          vplanNeed: "vPlan Photo Required",
+          notePlaceholder: "Status or note...",
+          deleteBtn: "Delete",
+          toastCleared: "Checkmarks cleared.",
+          toastAdded: "Custom item added."
+        },
+        ru: {
+          title: "1. Демонтажные работы (Demontage) — Чек-лист",
+          subtitle: "Корпоративные санузлы — Чек-лист • Только Раздел 1",
+          savePdf: "Сохранить как PDF (NL)",
+          arrival: "07:30 — Все работники должны быть на объекте не позднее 07:30!",
+          lblAddress: "Адрес объекта",
+          phAddress: "Введите адрес объекта",
+          lblApt: "Квартира №",
+          phApt: "Напр., 4 этаж / кв. 12",
+          lblCoordinators: "Координаторы",
+          lblWorker: "Мастер / Работник",
+          phWorker: "Имя мастера / работника",
+          lblStartDate: "Дата начала",
+          lblEndDate: "Дата окончания",
+          progressLabel: "Прогресс Раздела 1",
+          ruleHeading: "Правило Раздела 1",
+          ruleBody: "Безопасный демонтаж, отключение воды и электричества, хранение ключей.",
+          keyHeading: "Правило ключей",
+          keyBody: "Сразу после завершения этого этапа верните ключ от квартиры в сейф для ключей!",
+          sectionHeading: "1. Демонтажные работы (Demontage)",
+          clearChecks: "Сбросить отметки",
+          lblCustomItem: "Добавить свой пункт демонтажа",
+          phCustomItem: "Введите дополнительный пункт демонтажа...",
+          btnAddCustom: "+ Добавить",
+          lblGeneralNotes: "Общие заметки по Разделу 1",
+          phGeneralNotes: "Заметки по фото, замерам или работам...",
+          vplanTag: "Фото vPlan",
+          vplanDone: "Загружено в vPlan",
+          vplanNeed: "Нужно фото vPlan",
+          notePlaceholder: "Статус или заметка...",
+          deleteBtn: "Удалить",
+          toastCleared: "Отметки сброшены.",
+          toastAdded: "Пункт добавлен."
+        },
+        tr: {
+          title: "1. Yıkım İşleri (Demontage) — Kontrol Listesi",
+          subtitle: "Kurumsal banyolar — Kontrol Listesi • Yalnızca Bölüm 1",
+          savePdf: "PDF Olarak Kaydet (NL)",
+          arrival: "07:30 — Tüm çalışanlar en geç 07:30'da sahada olmalıdır!",
+          lblAddress: "Proje Adresi",
+          phAddress: "Proje adresini girin",
+          lblApt: "Daire No.",
+          phApt: "Örn. 4. kat / Daire 12",
+          lblCoordinators: "Koordinatörler",
+          lblWorker: "Usta / Çalışan",
+          phWorker: "Usta / çalışan adı",
+          lblStartDate: "Başlangıç Tarihi",
+          lblEndDate: "Bitiş Tarihi",
+          progressLabel: "Bölüm 1 İlerlemesi",
+          ruleHeading: "Bölüm 1 Kuralı",
+          ruleBody: "Güvenli yıkım, su ve elektriği kapatma ve anahtarları güvende tutma.",
+          keyHeading: "Anahtar Kuralı",
+          keyBody: "Bu aşama biter bitmez ev anahtarını hemen anahtar kasasına geri bırakın!",
+          sectionHeading: "1. Yıkım İşleri (Demontage)",
+          clearChecks: "İşaretleri Temizle",
+          lblCustomItem: "Özel Yıkım Maddesi Ekle",
+          phCustomItem: "Yeni bir yıkım maddesi girin...",
+          btnAddCustom: "+ Ekle",
+          lblGeneralNotes: "Bölüm 1 Notları",
+          phGeneralNotes: "Fotoğraf notları, ölçüler veya açıklamalar...",
+          vplanTag: "vPlan Fotoğraf",
+          vplanDone: "vPlan'a Yüklendi",
+          vplanNeed: "vPlan Fotoğraf Gerekli",
+          notePlaceholder: "Durum veya not...",
+          deleteBtn: "Sil",
+          toastCleared: "İşaretler temizlendi.",
+          toastAdded: "Madde eklendi."
+        },
+        ro: {
+          title: "1. Lucrări de demolare (Demontage) — Listă de verificare",
+          subtitle: "Băi corporative — Listă de verificare • Doar Secțiunea 1",
+          savePdf: "Salvează ca PDF (NL)",
+          arrival: "07:30 — Toți lucrătorii trebuie să fie pe șantier cel târziu la ora 07:30!",
+          lblAddress: "Adresa proiectului",
+          phAddress: "Introduceți adresa proiectului",
+          lblApt: "Apartament nr.",
+          phApt: "Ex.: Etaj 4 / Ap. 12",
+          lblCoordinators: "Coordonatori",
+          lblWorker: "Specialist / Lucrător principal",
+          phWorker: "Nume specialist / lucrător",
+          lblStartDate: "Data începerii",
+          lblEndDate: "Data finalizării",
+          progressLabel: "Progres Secțiunea 1",
+          ruleHeading: "Regula Secțiunii 1",
+          ruleBody: "Demolare în siguranță, oprirea apei și curentului și păstrarea cheilor în siguranță.",
+          keyHeading: "Regula cheii",
+          keyBody: "Puneți cheia locuinței înapoi în cutia de chei imediat după finalizarea acestei etape!",
+          sectionHeading: "1. Lucrări de demolare (Demontage)",
+          clearChecks: "Șterge bifările",
+          lblCustomItem: "Adaugă un punct personalizat de demolare",
+          phCustomItem: "Introduceți un punct suplimentar de demolare...",
+          btnAddCustom: "+ Adaugă",
+          lblGeneralNotes: "Note generale Secțiunea 1",
+          phGeneralNotes: "Note foto, măsurători sau observații...",
+          vplanTag: "Foto vPlan",
+          vplanDone: "Încărcat în vPlan",
+          vplanNeed: "Foto vPlan necesară",
+          notePlaceholder: "Status sau notă...",
+          deleteBtn: "Șterge",
+          toastCleared: "Bifările au fost șterse.",
+          toastAdded: "Punct adăugat."
+        }
+      };
+
+      const ITEMS = [
+        {
+          id: "item-0",
+          vplan: true,
+          text: {
+            uz: "Аввал объект ички ва ташқи қисмини, жумладан ётоқхона ва ошхонага туташ ташқи деворларни аниқ суратга олинг.",
+            nl: "Maak eerst duidelijke foto's van de locatie binnen en buiten, inclusief de buitenmuren die grenzen aan de slaapkamer en keuken.",
+            en: "First take clear pictures of the site inside and outside, including outside walls connected to the bedroom and kitchen.",
+            ru: "Сначала сделайте чёткие фотографии объекта внутри и снаружи, включая наружные стены, примыкающие к спальне и кухне.",
+            tr: "Önce şantiyenin içini ve dışını, yatak odası ve mutfağa bitişik dış duvarlar dahil olmak üzere net fotoğraflayın.",
+            ro: "Faceți mai întâi fotografii clare ale șantierului în interior și exterior, inclusiv pereții exteriori conectați la dormitor și bucătărie."
+          }
+        },
+        {
+          id: "item-1",
+          vplan: false,
+          text: {
+            uz: "Ҳимоя тўшамаси ёйилди, ўтиш йўллари ёпилди, эшиклар ёпиқ сақланди ва чангютгич ишлатилди.",
+            nl: "Beschermmat/stucloper gelegd, looproutes afgedekt, deuren dichtgehouden en bouwstofzuiger gebruikt.",
+            en: "Protective mat laid down, walkways covered, doors kept closed, and vacuum cleaner used.",
+            ru: "Защитное покрытие уложено, проходы закрыты, двери держатся закрытыми, используется пылесос.",
+            tr: "Koruyucu örtü serildi, geçiş yolları kapatıldı, kapılar kapalı tutuldu ve elektrikli süpürge kullanıldı.",
+            ro: "Folia/covorașul de protecție a fost așezat, căile de trecere acoperite, ușile ținute închise și s-a folosit aspiratorul."
+          }
+        },
+        {
+          id: "item-2",
+          vplan: false,
+          text: {
+            uz: "Асосий сув крани ва электр токи ўчирилди; кучланиш ва босим йўқлиги шахсан текширилди.",
+            nl: "Hoofdkraan en elektra uitgeschakeld; spannings- en drukloosheid persoonlijk gecontroleerd.",
+            en: "Main water shutoff and electricity turned off; absence of voltage and pressure personally checked.",
+            ru: "Главный кран воды и электричество отключены; отсутствие напряжения и давления проверено лично.",
+            tr: "Ana su vanası ve elektrik kapatıldı; gerilim ve basınç olmadığı bizzat kontrol edildi.",
+            ro: "Robinetul principal de apă și curentul au fost oprite; lipsa tensiunii și a presiunii a fost verificată personal."
+          }
+        },
+        {
+          id: "item-3",
+          vplan: false,
+          text: {
+            uz: "Сув ўчирилди, қувурлардан босим чиқарилди ва сантехника жиҳозлари эҳтиёткорлик билан демонтаж қилинди.",
+            nl: "Water afgesloten, druk van de leidingen gehaald en sanitair zorgvuldig gedemonteerd.",
+            en: "Water shut off, pressure released from pipes, and sanitaryware dismantled carefully.",
+            ru: "Вода перекрыта, давление из труб сброшено, сантехника аккуратно демонтирована.",
+            tr: "Su kapatıldı, borulardaki basınç alındı ve vitrifiye ekipmanlar dikkatlice söküldü.",
+            ro: "Apa a fost oprită, presiunea din țevi eliberată și obiectele sanitare demontate cu grijă."
+          }
+        },
+        {
+          id: "item-4",
+          vplan: false,
+          text: {
+            uz: "Эски оқава қувурини алмаштириш ёки пухта текшириш учун эски Lewis плиталарини доимо олиб ташланг.",
+            nl: "Verwijder altijd oude Lewisplaten zodat de oude afvoerleiding kan worden vervangen of grondig getest.",
+            en: "Always remove old Lewis plates so the old drain pipe can be replaced or thoroughly tested.",
+            ru: "Всегда снимайте старые плиты Lewis, чтобы можно было заменить или тщательно проверить старую сливную трубу.",
+            tr: "Eski gider borusunun değiştirilebilmesi veya iyice test edilebilmesi için eski Lewis plakalarını her zaman çıkarın.",
+            ro: "Îndepărtați întotdeauna plăcile vechi Lewis astfel încât conducta veche de scurgere să poată fi înlocuită sau testată temeinic."
+          }
+        },
+        {
+          id: "item-5",
+          vplan: false,
+          text: {
+            uz: "Очиқ қувурлар тўғри беркитилди (заглушка) ва иш куни охирида сув босими қайта тикланди.",
+            nl: "Open leidingen goed afgedopt en waterdruk aan het einde van de werkdag weer hersteld.",
+            en: "Open pipes properly capped and water pressure restored at the end of the workday.",
+            ru: "Открытые трубы надлежащим образом заглушены, давление воды восстановлено в конце рабочего дня.",
+            tr: "Açık borular düzgün şekilde körlendi ve iş günü sonunda su basıncı tekrar açıldı.",
+            ro: "Țevile deschise au fost astupate corespunzător și presiunea apei a fost restabilită la sfârșitul zilei de lucru."
+          }
+        },
+        {
+          id: "item-6",
+          vplan: false,
+          text: {
+            uz: "Барча ёпиш нуқталари ва уланишлар оқишга текширилди; яшовчи учун сув таъминоти кафолатланди.",
+            nl: "Alle afsluitpunten en koppelingen gecontroleerd op lekkage; watervoorziening voor bewoner gegarandeerd.",
+            en: "All shutoff points and connections checked for leaks; water supply for resident guaranteed.",
+            ru: "Все точки перекрытия и соединения проверены на утечки; водоснабжение для жильца гарантировано.",
+            tr: "Tüm kapatma noktaları ve bağlantılar sızıntıya karşı kontrol edildi; daire sakini için su temini garanti edildi.",
+            ro: "Toate punctele de închidere și conexiunile au fost verificate pentru scurgeri; alimentarea cu apă pentru locatar este garantată."
+          }
+        },
+        {
+          id: "item-7",
+          vplan: false,
+          text: {
+            uz: "Бузиш чиқиндилари тўлиқ олиб чиқилди; синган плиткалар ёки хавфли бўлаклар қолдирилмади.",
+            nl: "Sloopafval volledig afgevoerd; geen gebroken tegels of gevaarlijke resten achtergelaten.",
+            en: "Demolition debris completely removed; no broken tiles or hazardous pieces left behind.",
+            ru: "Строительный мусор полностью вывезен; разбитая плитка и опасные обломки не оставлены.",
+            tr: "Yıkım molozları tamamen temizlendi; kırık fayans veya tehlikeli parça bırakılmadı.",
+            ro: "Molozul de la demolare a fost evacuat complet; nu au rămas bucăți de faianță spartă sau resturi periculoase."
+          }
+        },
+        {
+          id: "item-8",
+          vplan: false,
+          text: {
+            uz: "Ҳаммом, ўтиш йўли, кириш ва йўлак тозаланди, ҳимоя тўшамаси ўз жойига қайтарилди.",
+            nl: "Badkamer, looproute, entree en gang schoongemaakt en beschermmat teruggeplaatst.",
+            en: "Bathroom, walkway, entrance, and hallway cleaned, and protective mat returned to place.",
+            ru: "Ванная, проход, вход и коридор убраны, защитное покрытие возвращено на место.",
+            tr: "Banyo, geçiş yolu, giriş ve koridor temizlendi, koruyucu örtü yerine konuldu.",
+            ro: "Baia, calea de acces, intrarea și holul au fost curățate, iar folia de protecție a fost pusă la loc."
+          }
+        },
+        {
+          id: "item-9",
+          vplan: true,
+          text: {
+            uz: "Босим остидаги тизим ҳолати аниқ суратга олиниб, vPlan'га юкланди.",
+            nl: "Status van het systeem onder druk duidelijk gefotografeerd en geüpload naar vPlan.",
+            en: "System status under pressure clearly photographed and uploaded to vPlan.",
+            ru: "Состояние системы под давлением чётко сфотографировано и загружено в vPlan.",
+            tr: "Basınç altındaki sistem durumu net şekilde fotoğraflandı ve vPlan'a yüklendi.",
+            ro: "Starea sistemului sub presiune a fost fotografiată clar și încărcată în vPlan."
+          }
+        },
+        {
+          id: "item-10",
+          vplan: true,
+          text: {
+            uz: "Сақлаб қолинган буюмлар учун суратлар олинди ва vPlan'га юкланди.",
+            nl: "Foto's gemaakt en geüpload naar vPlan voor behouden items.",
+            en: "Photos taken and uploaded in vPlan for preserved items.",
+            ru: "Сделаны и загружены в vPlan фотографии сохранённых предметов.",
+            tr: "Saklanan eşyalar için fotoğraflar çekildi ve vPlan'a yüklendi.",
+            ro: "Au fost făcute și încărcate în vPlan fotografii pentru obiectele păstrate."
+          }
+        },
+        {
+          id: "item-11",
+          vplan: false,
+          text: {
+            uz: "Агар режада сақлаш дейилган бўлса эшикни олиб сақлаб қўйинг, акс ҳолда бузиб чиқинди контейнерига ташланг.",
+            nl: "Verwijder de deur en bewaar deze als dat op de tekening staat, anders slopen en in de afvalcontainer gooien.",
+            en: "Remove door and keep it if it says keep on the plan, otherwise demolish and put it in the waste container.",
+            ru: "Снимите дверь и сохраните её, если в плане указано сохранить, иначе демонтируйте и выбросьте в контейнер.",
+            tr: "Planda saklayın yazıyorsa kapıyı söküp saklayın, aksi halde kırıp atık konteynerine atın.",
+            ro: "Scoateți ușa și păstrați-o dacă pe plan scrie să fie păstrată, altfel demolați-o și aruncați-o în containerul de deșeuri."
+          }
+        },
+        {
+          id: "item-12",
+          vplan: false,
+          text: {
+            uz: "Девордаги барча винтлар, михлар ва ёғоч бўлаклари / дюбеллар тўлиқ олиб ташланди.",
+            nl: "Alle schroeven, spijkers en houtresten / pluggen op de wand zijn volledig verwijderd.",
+            en: "All screws, nails, and wood pieces/plugs on the wall have been completely removed.",
+            ru: "Все шурупы, гвозди и деревянные элементы / дюбели на стене полностью удалены.",
+            tr: "Duvardaki tüm vidalar, çiviler ve ahşap parçalar / dübeller tamamen söküldü.",
+            ro: "Toate șuruburile, cuiele și bucățile de lemn / diblurile de pe perete au fost îndepărtate complet."
+          }
+        }
+      ];
+
+      function defaultState() {
+        const checked = {};
+        const vplanUploaded = {};
+        const notes = {};
+        ITEMS.forEach((item) => {
+          checked[item.id] = false;
+          vplanUploaded[item.id] = false;
+          notes[item.id] = "";
+        });
+        return {
+          lang: "uz",
+          meta: {
+            address: "",
+            apt: "",
+            coordinators: "Bek, Jan, Marlijn",
+            worker: "",
+            startDate: "",
+            endDate: ""
+          },
+          checked,
+          vplanUploaded,
+          notes,
+          customItems: [],
+          generalNotes: ""
+        };
+      }
+
+      function loadState() {
+        const def = defaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return def;
+          const parsed = JSON.parse(raw);
+          return {
+            ...def,
+            ...parsed,
+            meta: { ...def.meta, ...(parsed.meta || {}) },
+            checked: { ...def.checked, ...(parsed.checked || {}) },
+            vplanUploaded: { ...def.vplanUploaded, ...(parsed.vplanUploaded || {}) },
+            notes: { ...def.notes, ...(parsed.notes || {}) },
+            customItems: Array.isArray(parsed.customItems) ? parsed.customItems : []
+          };
+        } catch (err) {
+          console.error("Failed to load state:", err);
+          return def;
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error("Failed to save state:", err);
+        }
+      }
+
+      function showToast(msg) {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const el = document.createElement("div");
+        el.className = "pointer-events-auto rounded-xl bg-slate-900 text-white border border-slate-700 px-4 py-2.5 text-xs font-bold shadow-lg";
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 200);
+        }, 2000);
+      }
+
+      function render() {
+        const t = TEXT[state.lang] || TEXT.uz;
+        document.documentElement.lang = state.lang;
+        document.title = t.title;
+
+        document.getElementById("ui-title").textContent = t.title;
+        document.getElementById("ui-subtitle").textContent = t.subtitle;
+        document.getElementById("btn-save-pdf").textContent = t.savePdf;
+        document.getElementById("ui-arrival-banner").textContent = t.arrival;
+
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          const active = btn.dataset.lang === state.lang;
+          btn.className = `lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+            active
+              ? "bg-sky-500 text-slate-950 shadow-sm"
+              : "bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700"
+          }`;
+        });
+
+        document.getElementById("lbl-address").textContent = t.lblAddress;
+        document.getElementById("inp-address").placeholder = t.phAddress;
+        document.getElementById("lbl-apt").textContent = t.lblApt;
+        document.getElementById("inp-apt").placeholder = t.phApt;
+        document.getElementById("lbl-coordinators").textContent = t.lblCoordinators;
+        document.getElementById("lbl-worker").textContent = t.lblWorker;
+        document.getElementById("inp-worker").placeholder = t.phWorker;
+        document.getElementById("lbl-start-date").textContent = t.lblStartDate;
+        document.getElementById("lbl-end-date").textContent = t.lblEndDate;
+
+        document.getElementById("inp-address").value = state.meta.address;
+        document.getElementById("inp-apt").value = state.meta.apt;
+        document.getElementById("inp-coordinators").value = state.meta.coordinators;
+        document.getElementById("inp-worker").value = state.meta.worker;
+        document.getElementById("inp-start-date").value = state.meta.startDate;
+        document.getElementById("inp-end-date").value = state.meta.endDate;
+
+        document.getElementById("ui-progress-label").textContent = t.progressLabel;
+        document.getElementById("ui-rule-heading").textContent = t.ruleHeading;
+        document.getElementById("ui-rule-body").textContent = t.ruleBody;
+        document.getElementById("ui-key-heading").textContent = t.keyHeading;
+        document.getElementById("ui-key-body").textContent = t.keyBody;
+        document.getElementById("ui-section-heading").textContent = t.sectionHeading;
+        document.getElementById("btn-clear-checks").textContent = t.clearChecks;
+        document.getElementById("lbl-custom-item").textContent = t.lblCustomItem;
+        document.getElementById("inp-custom-item").placeholder = t.phCustomItem;
+        document.getElementById("btn-add-custom").textContent = t.btnAddCustom;
+        document.getElementById("lbl-general-notes").textContent = t.lblGeneralNotes;
+        document.getElementById("inp-general-notes").placeholder = t.phGeneralNotes;
+        document.getElementById("inp-general-notes").value = state.generalNotes;
+
+        const allItems = [
+          ...ITEMS.map((item) => ({
+            id: item.id,
+            text: item.text[state.lang] || item.text.en,
+            vplan: Boolean(item.vplan),
+            custom: false
+          })),
+          ...state.customItems.map((c) => ({
+            id: c.id,
+            text: c.text,
+            vplan: false,
+            custom: true
+          }))
+        ];
+
+        const total = allItems.length;
+        const done = allItems.filter((it) => Boolean(state.checked[it.id])).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        document.getElementById("ui-progress-stats").textContent = `${done} / ${total} (${pct}%)`;
+        document.getElementById("ui-progress-bar").style.width = `${pct}%`;
+
+        const container = document.getElementById("checklist-container");
+        container.innerHTML = "";
+
+        allItems.forEach((item) => {
+          const isChecked = Boolean(state.checked[item.id]);
+          const isVplanDone = Boolean(state.vplanUploaded[item.id]);
+
+          const card = document.createElement("div");
+          card.className = `rounded-xl border p-3.5 space-y-2.5 transition ${
+            isChecked ? "bg-slate-50 border-slate-200" : "bg-white border-slate-200"
+          }`;
+
+          const row = document.createElement("div");
+          row.className = "flex items-start gap-3";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = isChecked;
+          checkbox.className = "mt-0.5 w-5 h-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0";
+          checkbox.addEventListener("change", () => {
+            state.checked[item.id] = checkbox.checked;
+            saveState();
+            render();
+          });
+
+          const bodyCol = document.createElement("div");
+          bodyCol.className = "flex-1 space-y-1.5";
+
+          const p = document.createElement("p");
+          p.className = `text-sm font-semibold leading-snug ${
+            isChecked ? "line-through text-slate-500" : "text-slate-900"
+          }`;
+          p.textContent = item.text;
+          bodyCol.appendChild(p);
+
+          if (item.vplan) {
+            const vRow = document.createElement("div");
+            vRow.className = "flex flex-wrap items-center gap-2";
+
+            const tag = document.createElement("span");
+            tag.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-900 border border-sky-300";
+            tag.textContent = t.vplanTag;
+            vRow.appendChild(tag);
+
+            const vBtn = document.createElement("button");
+            vBtn.type = "button";
+            vBtn.className = `no-pdf px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition cursor-pointer ${
+              isVplanDone
+                ? "bg-emerald-600 text-white border-emerald-700"
+                : "bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100"
+            }`;
+            vBtn.textContent = isVplanDone ? t.vplanDone : t.vplanNeed;
+            vBtn.addEventListener("click", () => {
+              state.vplanUploaded[item.id] = !isVplanDone;
+              saveState();
+              render();
+            });
+            vRow.appendChild(vBtn);
+
+            bodyCol.appendChild(vRow);
+          }
+
+          row.appendChild(checkbox);
+          row.appendChild(bodyCol);
+
+          if (item.custom) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "no-pdf px-2.5 py-1 rounded-lg text-xs font-bold text-rose-700 hover:bg-rose-50 border border-rose-200 transition cursor-pointer shrink-0";
+            delBtn.textContent = t.deleteBtn;
+            delBtn.addEventListener("click", () => {
+              state.customItems = state.customItems.filter((c) => c.id !== item.id);
+              delete state.checked[item.id];
+              delete state.notes[item.id];
+              saveState();
+              render();
+            });
+            row.appendChild(delBtn);
+          }
+
+          const noteInput = document.createElement("input");
+          noteInput.type = "text";
+          noteInput.value = state.notes[item.id] || "";
+          noteInput.placeholder = t.notePlaceholder;
+          noteInput.className = "w-full rounded-lg border border-slate-200 bg-slate-50 focus:bg-white px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500";
+          noteInput.addEventListener("input", (e) => {
+            state.notes[item.id] = e.target.value;
+            saveState();
+          });
+
+          card.appendChild(row);
+          card.appendChild(noteInput);
+          container.appendChild(card);
+        });
+      }
+
+      function bindEvents() {
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.lang = btn.dataset.lang;
+            saveState();
+            render();
+          });
+        });
+
+        document.getElementById("btn-save-pdf").addEventListener("click", () => {
+          const prevLang = state.lang;
+          const prevTitle = document.title;
+          state.lang = "nl";
+          render();
+          document.title = TEXT.nl.title;
+
+          let restored = false;
+          const restore = () => {
+            if (restored) return;
+            restored = true;
+            window.removeEventListener("afterprint", restore);
+            state = defaultState();
+            state.lang = prevLang;
+            saveState();
+            document.title = prevTitle;
+            render();
+          };
+          window.addEventListener("afterprint", restore);
+
+          setTimeout(() => {
+            window.print();
+            setTimeout(restore, 1000);
+          }, 150);
+        });
+
+        document.getElementById("inp-address").addEventListener("input", (e) => {
+          state.meta.address = e.target.value;
+          saveState();
+        });
+        document.getElementById("inp-apt").addEventListener("input", (e) => {
+          state.meta.apt = e.target.value;
+          saveState();
+        });
+        document.getElementById("inp-coordinators").addEventListener("input", (e) => {
+          state.meta.coordinators = e.target.value;
+          saveState();
+        });
+        document.getElementById("inp-worker").addEventListener("input", (e) => {
+          state.meta.worker = e.target.value;
+          saveState();
+        });
+        document.getElementById("inp-start-date").addEventListener("change", (e) => {
+          state.meta.startDate = e.target.value;
+          saveState();
+        });
+        document.getElementById("inp-end-date").addEventListener("change", (e) => {
+          state.meta.endDate = e.target.value;
+          saveState();
+        });
+
+        document.getElementById("custom-item-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const inp = document.getElementById("inp-custom-item");
+          const val = inp.value.trim();
+          if (!val) return;
+          const id = `custom-${Date.now()}`;
+          state.customItems.push({ id, text: val });
+          state.checked[id] = false;
+          state.notes[id] = "";
+          inp.value = "";
+          saveState();
+          render();
+          showToast((TEXT[state.lang] || TEXT.uz).toastAdded);
+        });
+
+        document.getElementById("inp-general-notes").addEventListener("input", (e) => {
+          state.generalNotes = e.target.value;
+          saveState();
+        });
+
+        document.getElementById("btn-clear-checks").addEventListener("click", () => {
+          Object.keys(state.checked).forEach((k) => {
+            state.checked[k] = false;
+          });
+          Object.keys(state.vplanUploaded).forEach((k) => {
+            state.vplanUploaded[k] = false;
+          });
+          saveState();
+          render();
+          showToast((TEXT[state.lang] || TEXT.uz).toastCleared);
+        });
+      }
+
+      bindEvents();
+      render();
+    })();
+  </script>
+</body>
+</html>
